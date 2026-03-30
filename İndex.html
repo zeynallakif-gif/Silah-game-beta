@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <title>Silah Oyunu</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: black; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas><script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = {
+  x: canvas.width / 2,
+  y: canvas.height - 50,
+  size: 20
+};
+
+let bullets = [];
+let enemies = [];
+
+function drawPlayer() {
+  ctx.fillStyle = "lime";
+  ctx.fillRect(player.x - 10, player.y - 10, 20, 20);
+}
+
+function drawBullets() {
+  ctx.fillStyle = "white";
+  bullets.forEach((b, i) => {
+    b.y -= 5;
+    ctx.fillRect(b.x, b.y, 5, 10);
+
+    if (b.y < 0) bullets.splice(i, 1);
+  });
+}
+
+function drawEnemies() {
+  ctx.fillStyle = "red";
+  enemies.forEach((e, ei) => {
+    e.y += 2;
+    ctx.fillRect(e.x, e.y, 20, 20);
+
+    if (e.y > canvas.height) enemies.splice(ei, 1);
+
+    bullets.forEach((b, bi) => {
+      if (
+        b.x < e.x + 20 &&
+        b.x + 5 > e.x &&
+        b.y < e.y + 20 &&
+        b.y + 10 > e.y
+      ) {
+        enemies.splice(ei, 1);
+        bullets.splice(bi, 1);
+      }
+    });
+  });
+}
+
+function spawnEnemy() {
+  enemies.push({
+    x: Math.random() * canvas.width,
+    y: -20
+  });
+}
+
+setInterval(spawnEnemy, 1000);
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawPlayer();
+  drawBullets();
+  drawEnemies();
+  requestAnimationFrame(gameLoop);
+}
+
+window.addEventListener("mousemove", e => {
+  player.x = e.clientX;
+});
+
+window.addEventListener("click", () => {
+  bullets.push({ x: player.x, y: player.y });
+});
+
+gameLoop();
+</script></body>
+  </html>
